@@ -1,0 +1,85 @@
+
+Generate a CSR? [y/N] N
+Use an existing CA? [y/N]N
+
+Subject DN: CN=Elasticsearch HTTP CA Validity: 5y Key Size: 2048 Key Usage: keyCertSign,cRLSign Do you wish to change any of these options? [y/N]
+N
+
+CA password: [<ENTER> for none]
+ENTER
+For how long should your certificate be valid? [5y]
+ENTER
+Generate a certificate per node? [y/N]N
+When you are done, press <ENTER> once more to move on to the next step.
+Enter
+Is this correct [Y/n]
+Y
+Enter all the IP addresses that you need, one per line. When you are done, press <ENTER> once more to move on to the next step.
+127.0.0.1
+Is this correct [Y/n]Y
+Y
+Do you wish to change any of these options? [y/N]
+N
+If you wish to use a blank password, simply press <enter> at the prompt below.
+Provide a password for the "http.p12" file:  [<ENTER> for none]
+ENTER
+What filename should be used for the output zip file? [D:\Softwares\elasticsearch-9.1.3-windows-x86_64\elasticsearch-9.1.3\elasticsearch-ssl-http.zip]
+ENTER
+
+
+### elasticsearch-certutil ca 
+
+Please enter the desired output file [elastic-stack-ca.p12]:
+elastic-stack-ca.p12
+Enter password for elastic-stack-ca.p12 :
+For local development, you can leave the password blank by just pressing Enter.
+
+
+### elasticsearch-certutil cert --ca elastic-stack-ca.p12 
+
+Please enter the desired output file [elastic-stack-ca.p12]:
+elastic-stack-ca.p12
+Enter password for elastic-stack-ca.p12 :
+For local development, you can leave the password blank by just pressing Enter.
+
+
+### Workaround: Create a Brand-New CA
+
+If the old CA.key is missing, you must generate a new CA.
+
+1. Generate new CA
+.\elasticsearch-certutil ca --pem --out "D:/Softwares/elasticsearch-9.1.3-windows-x86_64/elasticsearch-9.1.3/config/certs/new-ca.zip"
+
+
+Unzip into config/certs/new-ca/.
+
+2. Create instances.yml
+
+File:
+D:/Softwares/elasticsearch-9.1.3-windows-x86_64/elasticsearch-9.1.3/config/certs/instances.yml
+
+instances:
+  - name: "es01"
+    dns:
+      - "localhost"
+    ip:
+      - "127.0.0.1"
+
+3. Generate new instance cert signed by new CA
+.\elasticsearch-certutil cert --pem `
+  --ca-cert "D:/Softwares/elasticsearch-9.1.3-windows-x86_64/elasticsearch-9.1.3/config/certs/new-ca/ca.crt" `
+  --ca-key  "D:/Softwares/elasticsearch-9.1.3-windows-x86_64/elasticsearch-9.1.3/config/certs/new-ca/ca.key" `
+  --in      "D:/Softwares/elasticsearch-9.1.3-windows-x86_64/elasticsearch-9.1.3/config/certs/instances.yml" `
+  --out     "D:/Softwares/elasticsearch-9.1.3-windows-x86_64/elasticsearch-9.1.3/config/certs/http-certs.zip"
+
+
+Unzip → you’ll get es01.crt and es01.key.
+
+4. Update elasticsearch.yml and kibana.yml
+
+Elasticsearch → use new es01.crt/es01.key, trust new ca.crt.
+
+Kibana → trust the same new ca.crt.
+
+### set admin password
+bin\elasticsearch-users useradd kibana_admin -p gaurav -r superuser

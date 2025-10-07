@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;springboot-with-mysql&apos; to &apos;springboot-with-elkstack&apos;" description="Rename resource &apos;springboot-with-mysql&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="/springboot-with-mysql" name="springboot-with-elkstack" stamp="1757226180207" updateReferences="true"/>
+</session>

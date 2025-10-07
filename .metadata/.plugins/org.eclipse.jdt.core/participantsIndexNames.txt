@@ -1,0 +1,3 @@
+INDEX VERSION 1.134
+D:\Gaurav\Study\Programs\Backend Programs\spring boot\springboot monitor\.metadata\.plugins\org.eclipse.jst.jsp.core\jspsearch\3649162672.index
+\springboot-with-elkstack-ssl\src\main\java
